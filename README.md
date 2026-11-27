@@ -1,6 +1,6 @@
 # Arcadian
 
-[Remaining human steps](docs/season-ii/YOUR_NEXT_STEPS.md) · [App submission draft](docs/season-ii/SUBMISSION.md) · [Evaluator review packet](docs/reviewer-packet/README.md)
+[Season II submission checklist](docs/season-ii/FINAL_CHECKLIST.md) · [Anjoman pool screen](docs/season-ii/ANJOMAN_POOL_SCREEN.md) · [Evaluator review packet](docs/reviewer-packet/README.md)
 
 Arcadian is a **DeFi pre-trade evidence gate** for Telegraph Season II, Mission 14. It takes a token contract, trading chain and USD notional, purchases four kinds of intelligence through Telegraph, and returns a signed policy decision with evidence and measured spend.
 
@@ -27,7 +27,7 @@ npm test                # policy, payment, receipts, settlement, recovery and me
 npm run build
 ```
 
-The current Engine uses **Telegraph's test USDC on Ethereum Sepolia**, token `0xcc194e1a843B658526D0D5C431f670028582Ae17`, chain 11155111. Set `TELEGRAPH_NETWORK=telegraph-sepolia`; existing `.env.local` files are preserved by setup and must be updated explicitly. This token differs from Circle faucet USDC and from the old Base Sepolia token. The default maximum is **0.05 test USDC** across four checks, with a **0.25** per-review cap and configurable **1** daily limit. Run the operator check before funding or purchasing; see [the current handoff](HANDOFF.md) for actual live results.
+The original paid desk is configured for **Telegraph's test USDC on Ethereum Sepolia**, token `0xcc194e1a843B658526D0D5C431f670028582Ae17`, chain 11155111. On November 27, the Engine's unsigned quote omitted that network for exact x402 payment, so the desk's operator check refused it. The default desk ceiling is **0.05 test USDC** across four checks, with a **0.25** per-review cap and a configurable daily limit of **1**. For the Anjoman account-based pool screen and its separate **0.26 test USDC** hold, use the [pool-screen walkthrough](docs/season-ii/ANJOMAN_POOL_SCREEN.md).
 
 ## Gate behavior
 
@@ -75,7 +75,7 @@ The token being researched is on Base **mainnet** in this example; intelligence 
 
 ## Evaluation material
 
-[56 synthetic liquidity preference pairs](evaluation/liquidity-depth/README.md) were submitted under `LIQUIDITY_DEPTH_VERIFY_GENERAL` and all remain **eligible** in the [November 2 check](docs/evidence/evaluator-rows-nov02.json). The pool has two of five required contributors for question use. The pinned official data gate passes; 43 cases have arithmetic references and seven synthetic Mission 14 integration checks pass. Independent human review, unseen accuracy and live ranking improvement remain unverified. Run `npm run check:evaluation` to reproduce the artifact checks.
+[56 synthetic liquidity preference pairs](evaluation/liquidity-depth/README.md) were submitted under `LIQUIDITY_DEPTH_VERIFY_GENERAL` and all remained **eligible** on November 27. The active pool had 576 eligible rows from 10 contributors. The pinned official data gate passed, 43 cases have arithmetic references, and seven synthetic Mission 14 integration checks passed. Run `npm run check:evaluation` to reproduce the artifact checks. [Contributor rows](https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x2c051eD5452B3630B2151203d5003b759ECBFDF1&intent_id=LIQUIDITY_DEPTH_VERIFY_GENERAL) · [Pool status](https://devnode.telegraphprotocol.com/api/evalpool/status?intent_id=LIQUIDITY_DEPTH_VERIFY_GENERAL)
 
 ## Miner registration
 

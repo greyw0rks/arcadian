@@ -1,5 +1,9 @@
 # Arcadian — current handoff
 
+## November 27 submission preparation
+
+Use the [final checklist](docs/season-ii/FINAL_CHECKLIST.md) for current rules, the sign-in submission link and evaluator readback. The existing x402 desk refuses the current quote because it omits exact Ethereum Sepolia payment. The [Anjoman pool screen](docs/season-ii/ANJOMAN_POOL_SCREEN.md) made one authorized purchase for 0.01 test USDC. The original client held the ranked-fallback response. The updated parser verified the saved result in keyless replay and advanced it to trade simulation. The November 2 section below covers the earlier deployment and registration work.
+
 ## November 2 cleanup and Anjoman review
 
 This section is authoritative. Everything below the October 31 heading is historical context, including its old hosting, database, contributor-count and unsent-report statements.

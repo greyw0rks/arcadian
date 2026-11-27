@@ -1,5 +1,7 @@
 # Arcadian — your remaining steps
 
+The November 27 checklist supersedes the filing, provider and judging status below. [Current checklist](FINAL_CHECKLIST.md)
+
 The app is deployed with verified shared storage, and Anjoman has accepted the exact hosted measurement YAML. October's paid proof remains a correctly held `NO_DATA` review; a useful H2 paid trade result is still missing. The evaluator's 56 submitted rows remain eligible; this is separate from competition submission.
 
 Try the hosted [desk](https://arcadian-gamma.vercel.app/desk) and [verifier](https://arcadian-gamma.vercel.app/verify). Public review source: https://github.com/greyw0rks/arcadian/tree/submission/season-ii. Clone that branch, run `npm ci` and `npm run dev`, then open `/desk` to preview a request without payment credentials. Review [PR #1](https://github.com/greyw0rks/arcadian/pull/1) before merging into `main`.

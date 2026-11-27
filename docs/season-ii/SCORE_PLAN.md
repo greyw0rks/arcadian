@@ -1,6 +1,6 @@
 # Arcadian: earning a strong H2 score
 
-Verified October 29, 2026 against [Official Rules](https://hackathon.telegraphprotocol.com/rules), including the Evaluators tab. The [versioned reference](rules-reference-2026-10-29.json) records the source URLs and hashes. This is an evidence plan, not a predicted or awarded score.
+Historical October 29, 2026 evidence plan and scoring reference. The November 27 checklist reflects the current rubric and submission path. [Current checklist](FINAL_CHECKLIST.md) · [October rules reference](rules-reference-2026-10-29.json)
 
 Build two distinct contributions around one real need: Arcadian's Mission 14 trade review, and liquidity evaluation material that helps distinguish useful execution evidence. Material-only, adapter-only and combined evaluator entries are all allowed. A model is worthwhile when it demonstrably improves measurement; adding WASM by itself earns no stated bonus.
 
