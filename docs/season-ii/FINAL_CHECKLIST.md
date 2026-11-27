@@ -1,6 +1,6 @@
 # Arcadian’s Season II submission
 
-**Deadline December 1, 2026 at 23:59 UTC / December 2 at 00:59 Lagos.** Arcadian’s primary entry is **Apps & Agents · Mission 14 · Web3 Native & DeFi**. Anjoman’s submission page requires sign-in. Confirm the signed-in form, Season II registration, team/contact, reviewer access and the selected showcase and buyer-introduction permissions. The authenticated GitHub account is `greyw0rks`. The bounties repository star is a rule for all tracks and was absent when checked November 27. [Official rules](https://hackathon.telegraphprotocol.com/rules) · [Anjoman submission page](https://anjoman.ai/dashboard/submit) · [Bounties repository](https://github.com/telegraphprotocol/bounties)
+**Deadline December 1, 2026 at 23:59 UTC / December 2 at 00:59 Lagos.** Arcadian’s primary entry is **Apps & Agents · Mission 14 · Web3 Native & DeFi**. Anjoman’s submission page requires sign-in. Confirm the signed-in form, Season II registration, team/contact, reviewer access and the selected showcase and buyer-introduction permissions. The `greyw0rks` account starred the bounties repository, verified November 27. [Official rules](https://hackathon.telegraphprotocol.com/rules) · [Anjoman submission page](https://anjoman.ai/dashboard/submit) · [Bounties repository](https://github.com/telegraphprotocol/bounties)
 
 ## Apps & Agents
 
@@ -8,7 +8,8 @@
 - [x] October testnet failure scenario. The desk held the trade with `NO_DATA` after unrelated or failed provider results. The historical recording contains 0.03 test USDC across three settlements and two consumption receipts. Use it to explain the failure mode and recovery. [Signed memo](../evidence/paid-review-reconciled-oct30.json) · [Independent verification](../evidence/verification-oct31.json)
 - [x] Anjoman’s November 27 purchase returned TxLens’s USD 46,526,557.97 reserve measurement in 14.421 s for 0.01 test USDC. The original command held the fallback response. After compatibility work, keyless replay verified the exact result and returned `READY_FOR_SIMULATION` against the USD 1 million floor. The revised result was observed in replay of the same live request. [Paid evidence](../evidence/anjoman-pool-nov27.jsonl) · [Public signal](https://devnode.telegraphprotocol.com/engine/v1/signal/0x84f69bfe4e20fd5a9c16b55f1c39892227687f948f48196ce3e25188cda4b3ff)
 - [x] The three-minute accessible walkthrough shows the baseline, recorded purchase, result and failure with reproduction commands. Independent adoption and repeat use have not been established. [Walkthrough](ANJOMAN_POOL_SCREEN.md) · [App form copy](SUBMISSION.md)
-- [ ] Confirm the reviewer source link contains the new Anjoman screen and evidence. Link the three-minute walkthrough as the accessible demo, or replace it with a recorded walkthrough if the signed-in form requires a video URL.
+- [x] The Anjoman screen and its evidence were published to the public review branch in `c031f03`. The published walkthrough matches the tested local file. [Source revision](https://github.com/greyw0rks/arcadian/tree/c031f03aa5a3a5db8a712bf0f4cfcd2d8d7f9bd7)
+- [ ] Link the three-minute walkthrough as the accessible demo. If the signed-in form requires a video URL, record the same sequence and attach the recording.
 - [ ] Complete the signed-in submission and save the confirmation. Mission discussion and technical updates go in [issue #202](https://github.com/telegraphprotocol/bounties/issues/202).
 
 ## Evaluators
