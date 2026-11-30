@@ -1,6 +1,6 @@
 # Arcadian’s Season II submission
 
-**Deadline December 1, 2026 at 23:59 UTC / December 2 at 00:59 Lagos.** Arcadian’s primary entry is **Apps & Agents · Mission 14 · Web3 Native & DeFi**. Anjoman’s submission page requires sign-in. Confirm the signed-in form, Season II registration, team/contact, reviewer access and the selected showcase and buyer-introduction permissions. The `greyw0rks` account starred the bounties repository, verified November 27. [Official rules](https://hackathon.telegraphprotocol.com/rules) · [Anjoman submission page](https://anjoman.ai/dashboard/submit) · [Bounties repository](https://github.com/telegraphprotocol/bounties)
+**Deadline December 1, 2026 at 23:59:59 UTC / December 2 at 00:59:59 Lagos.** In the signed-in form, choose **Track 3 · Apps**, then **Web3 Native and DeFi** for Mission 14. Save your entry details before filing. The `greyw0rks` account starred the bounties repository, verified November 27. [Official rules](https://hackathon.telegraphprotocol.com/rules) · [Anjoman submission page](https://anjoman.ai/dashboard/submit) · [Bounties repository](https://github.com/telegraphprotocol/bounties)
 
 ## Apps & Agents
 
@@ -9,14 +9,14 @@
 - [x] Anjoman’s November 27 purchase returned TxLens’s USD 46,526,557.97 reserve measurement in 14.421 s for 0.01 test USDC. The original command held the fallback response. After compatibility work, keyless replay verified the exact result and returned `READY_FOR_SIMULATION` against the USD 1 million floor. The revised result was observed in replay of the same live request. [Paid evidence](../evidence/anjoman-pool-nov27.jsonl) · [Public signal](https://devnode.telegraphprotocol.com/engine/v1/signal/0x84f69bfe4e20fd5a9c16b55f1c39892227687f948f48196ce3e25188cda4b3ff)
 - [x] The three-minute accessible walkthrough shows the baseline, recorded purchase, result and failure with reproduction commands. Independent adoption and repeat use have not been established. [Walkthrough](ANJOMAN_POOL_SCREEN.md) · [App form copy](SUBMISSION.md)
 - [x] The Anjoman screen and its evidence were published to the public review branch in `c031f03`. The published walkthrough matches the tested local file. [Source revision](https://github.com/greyw0rks/arcadian/tree/c031f03aa5a3a5db8a712bf0f4cfcd2d8d7f9bd7)
-- [ ] Link the three-minute walkthrough as the accessible demo. If the signed-in form requires a video URL, record the same sequence and attach the recording.
+- [x] A 2:22 narrated demo with English captions covers the saved purchase, fresh keyless replay, the invalid-chain failure case, and reviewer setup. Use the MP4 for the form’s required video field. [Demo video](https://github.com/greyw0rks/arcadian/raw/refs/heads/submission/season-ii/docs/season-ii/arcadian-season-ii-demo.mp4)
 - [ ] Complete the signed-in submission and save the confirmation. Mission discussion and technical updates go in [issue #202](https://github.com/telegraphprotocol/bounties/issues/202).
 
 ## Evaluators
 
 The November 27 check matched all 56 Arcadian row hashes to the earlier record. Every row remained eligible. The current `LIQUIDITY_DEPTH_VERIFY_GENERAL` family is judgment-class, and its active snapshot had **576 eligible rows**, **10 contributors**, activation epoch **64**, and a minimum of **3 contributors**. Arcadian’s data were uploaded on October 30. The material detects when an answer conflates reserves with trade-size execution. Local checks do not establish use in live rankings. [Contributor rows](https://devnode.telegraphprotocol.com/api/evalpool/submissions/mine?submitter=0x2c051eD5452B3630B2151203d5003b759ECBFDF1&intent_id=LIQUIDITY_DEPTH_VERIFY_GENERAL) · [Pool status](https://devnode.telegraphprotocol.com/api/evalpool/status?intent_id=LIQUIDITY_DEPTH_VERIFY_GENERAL)
 
-Official rules allow evaluation material. Confirm the material-only entry path in the signed-in form before filing. The public landing page describes selecting registered WASM modules, and a participant raised the absence of a material selector on November 27. The current competition evidence needs to state the October upload date and distinguish any H2-period review. [Evaluator form copy](EVALUATOR_SUBMISSION.md) · [Organizer question](https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7213015067)
+Official rules allow evaluation material. The signed-in Track 2 form only exposes registered WASM modules, so the separate material-only filing path still needs organizer confirmation. The current competition evidence needs to state the October upload date and distinguish any H2-period review. [Evaluator form copy](EVALUATOR_SUBMISSION.md) · [Organizer question](https://github.com/telegraphprotocol/bounties/issues/202#issuecomment-7213015067)
 
 ## Current scoring
 

@@ -29,7 +29,7 @@ An existing evidence path prevents sending the same recorded attempt again. If a
 
 ## Replay the paid November 27 run
 
-This three-minute walkthrough uses a real testnet receipt and needs no account or API key. It fetches public node records for the saved result.
+This walkthrough uses a real testnet receipt and needs no account or API key. It fetches public node records for the saved result. The 2:22 video demonstrates the same steps. [Narrated demo](https://github.com/greyw0rks/arcadian/raw/refs/heads/submission/season-ii/docs/season-ii/arcadian-season-ii-demo.mp4)
 
 1. Run the preview above. The operator's reserve floor is USD 1 million, and the result stays `REVIEW` before Arcadian has a reserve measurement.
 2. Replay the saved purchase. The single Engine request took **14.421 s** from Arcadian and used **0.01 test USDC**. TxLens served the request as ranked fallback #3. Its USD 46,526,557.97 reserve measurement cleared the floor, producing `READY_FOR_SIMULATION` in replay. The original command recorded `REVIEW` because it expected the documented fulfillment envelope. The updated parser verifies the actual fallback format and uses the saved result at its original timestamp.
