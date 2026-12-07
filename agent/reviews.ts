@@ -81,14 +81,19 @@ export async function recoverReview(store: ReviewStore, review: StoredReview, de
         if (identity) { check.minerRegistrationId = identity.registrationId; check.minerSlug = identity.slug; }
         else { delete check.minerRegistrationId; }
       }
-      if (net.name === "telegraph-sepolia" && check.signalHash && check.query) {
+      if (requestedIntent === intent + "_GENERAL" && check.signalHash && check.query) {
         const bound = await readBoundSignal(review.gateway, check.signalHash,
           { query: check.query, payer: review.payer, minerId: check.minerId, minerSlug: check.minerSlug, intent: requestedIntent });
         if (bound) {
           check.rawResult = bound.response;
-          check.observation = parseObservation(bound.response, intent, review.subject, check.minerSlug);
-          check.finding = check.observation.summary; check.riskScore = check.observation.riskScore; check.verdict = check.observation.status;
+
         }
+      }
+      if (check.rawResult !== undefined) {
+        check.observation = parseObservation(check.rawResult, intent, review.subject, check.minerSlug);
+        check.finding = check.observation.summary;
+        check.riskScore = check.observation.riskScore;
+        check.verdict = check.observation.status;
       }
       const issue = receiptBindingError(check.receipt, { minerId: check.minerRegistrationId ?? check.minerId, intent: requestedIntent, payer: review.payer as Hex,
         amountAtomic: check.amountAtomic, txHash: check.txHash, net, now: Date.parse(check.receivedAt ?? review.createdAt) });

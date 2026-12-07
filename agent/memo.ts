@@ -3,7 +3,7 @@
 import { keccak256, toHex, verifyTypedData, type Address, type Hex } from "viem";
 import { txLink, type NetworkConfig } from "./config";
 import { atomicToUsdc, type TypedDataSigner } from "./x402";
-import { evaluateTrade, GATE_POLICY, type RiskObservation, type TradeSubject, type GateDecision } from "./policy";
+import { evaluateTrade, GATE_POLICY, LEGACY_GATE_POLICY, type RiskObservation, type TradeSubject, type GateDecision } from "./policy";
 import type { TelegraphReceipt } from "./receipt";
 
 export type MemoSubject = TradeSubject;
@@ -62,7 +62,7 @@ export interface TradeMemo {
   verdict: GateDecision;
   overallRisk: number | null;
   reasons: string[];
-  policy: typeof GATE_POLICY;
+  policy: typeof GATE_POLICY | typeof LEGACY_GATE_POLICY;
   checks: CheckResult[];
   cost: {
     totalUsdc: string;

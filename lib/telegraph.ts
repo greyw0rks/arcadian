@@ -1,9 +1,9 @@
 // Public catalogue and ranking annotations. Paid application requests use the
 // Engine auto-router; these functions never dispatch to a provider endpoint.
 //
-// The leaderboard (GET /api/leaderboard/miners) ranks miners per intent but
+// The leaderboard (GET /leaderboard/miners) ranks miners per intent but
 // carries only { miner_slug, score, rank, activation_status } — no endpoint or
-// price. The integrations list (GET /api/integrations) carries base_url,
+// price. The integrations list (GET /api/miners) carries base_url,
 // endpoints, min_price_usdc and schemas. Routing a paid request therefore means
 // joining the two: leaderboard decides *who*, integrations says *how to call*.
 //
@@ -11,7 +11,7 @@
 
 const EXPLORER =
   process.env.TELEGRAPH_EXPLORER?.replace(/\/$/, "") ??
-  "https://explorer.telegraphprotocol.com";
+  "https://devnode.telegraphprotocol.com";
 
 type FetchImpl = typeof fetch;
 
@@ -67,13 +67,13 @@ export interface MinerRoute {
 }
 
 export async function fetchLeaderboard(f: FetchImpl = fetch): Promise<Leaderboard> {
-  const res = await f(`${EXPLORER}/api/leaderboard/miners`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+  const res = await f(`${EXPLORER}/leaderboard/miners`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`leaderboard ${res.status}`);
   return (await res.json()) as Leaderboard;
 }
 
 export async function fetchIntegrations(f: FetchImpl = fetch): Promise<Integration[]> {
-  const res = await f(`${EXPLORER}/api/integrations`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+  const res = await f(`${EXPLORER}/api/miners`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`integrations ${res.status}`);
   return (await res.json()) as Integration[];
 }

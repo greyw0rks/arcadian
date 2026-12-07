@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { encodePaymentRequiredHeader, encodePaymentResponseHeader } from "@x402/core/http";
 import { runDesk } from "./desk";
 import { verifyMemo } from "./memo";
-import { net, signer, subject, now, txHash } from "./test-support";
+import { net, signer, subject, now, txHash, fixtureRiskFields } from "./test-support";
 import { TRADE_INTENTS } from "./policy";
 import { networkByName } from "./config";
 function gateway(brokenIntent?: string, paymentNet = net) {
@@ -29,7 +29,7 @@ function gateway(brokenIntent?: string, paymentNet = net) {
       intent: wireIntent, amount_uusdc: "10000", epoch_id: 432, settlement: "onchain", chain: paymentNet.caip2, tx_hash: txHash, timestamp: now / 1000 };
     const result = { subject: { token_address: subject.tokenAddress, chain_id: subject.chainId }, observed_at: new Date(now).toISOString(),
       confidence: 0.95, risk_score: 10, status: "pass", signal: "Current subject-specific evidence",
-      ...(intent === "LIQUIDITY_DEPTH_VERIFY" ? { metric: "executable_depth_usd", value: 1_000_000 } : {}) };
+      ...fixtureRiskFields(intent) };
     return new Response(JSON.stringify({ miner_id: String(index + 1), miner_name: "provider-" + index, result, intent: wireIntent, signal_hash: receiptHash }), {
       headers: { "PAYMENT-RESPONSE": encodePaymentResponseHeader({ success: true, transaction: txHash, network: paymentNet.caip2, payer: signer.address }),
         "X-TELEGRAPH-RECEIPT": Buffer.from(JSON.stringify(receipt)).toString("base64") },
@@ -69,7 +69,7 @@ test("missing gateway fails before any purchase", async () => {
   await assert.rejects(runDesk({ subject }, { signer, net, gateway: null }), /No Telegraph gateway/);
 });
 test("current child Intents bind requests, receipts and signals while retaining logical policy checks", async () => {
-  const current = networkByName("telegraph-sepolia");
+  const current = networkByName("base-sepolia");
   const g = gateway(undefined, current);
   const signed = await runDesk({ subject }, { ...proofDeps, net: current, fetchImpl: g.fetchImpl,
     verifySignal: async (_gateway, _hash, _result, expected) => {

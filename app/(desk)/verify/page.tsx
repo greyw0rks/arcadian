@@ -54,12 +54,8 @@ export default function VerifyPage() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }));
     const a = document.createElement("a"); a.href = url; a.download = "arcadian-verification.json"; a.click(); URL.revokeObjectURL(url);
   }
-  return <main className={styles.page}><div className={styles.shell}>
-    <header className={styles.navigation}>
-      <Link href="/desk" className={styles.brand}>ARCADIAN<span className={styles.brandDot} aria-hidden="true" /></Link>
-      <nav aria-label="Project navigation"><Link href="/desk">Trade desk</Link><Link href="/">Pool research</Link></nav>
-    </header>
-    <div className={styles.titleRow}><div><h1 className="techno">Check the proof before you sign.</h1>
+  return <div className={styles.page}><div className={styles.shell}>
+    <div className={styles.titleRow}><div><h1>Memo Verifier</h1>
       <p>Recheck a downloaded trade memo against the token, chain and amount you intend to trade.</p></div><span className={styles.state}>Read-only verification</span></div>
     <aside className={styles.boundary}><strong>No wallet connection needed</strong><span>Verification reads existing payments and intelligence records. A current decision must match your proposed trade.</span></aside>
     <div className={styles.workspace}>
@@ -103,5 +99,5 @@ export default function VerifyPage() {
       </> : !loading && !error ? <p className={styles.empty}>Download a signed memo from the trade desk, then load it here to inspect the proof.</p> : null}
     </section>
     <footer className={styles.footer}><span>Arcadian · Telegraph Season II · Apps & Agents</span><Link href="/desk">Open the trade desk</Link></footer>
-  </div></main>;
+  </div></div>;
 }

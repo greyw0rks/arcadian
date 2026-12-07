@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TRADE_CHAINS, TRADE_INTENTS, type TradeSubject } from "@/agent/policy";
 import type { SignedMemo } from "@/agent/memo";
 import styles from "./desk.module.css";
+import { Icon } from "@/app/workspace/workspace-icon";
 
 interface DeskResponse {
   ok: boolean;
@@ -47,7 +48,16 @@ export default function DeskPage() {
   const requestRunning = useRef(false);
 
   useEffect(() => {
-    try { setReviewId(sessionStorage.getItem("arcadian-review-v1") ?? ""); } catch { /* Manual recovery remains available. */ }
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    const selectedChain = params.get("chain");
+    if (token && /^0x[0-9a-fA-F]{40}$/.test(token)) setAddress(token);
+    if (selectedChain && TRADE_CHAINS.some(item => item.name === selectedChain)) setChain(selectedChain);
+    const providedNotional = params.get("notional");
+    if (providedNotional && /^\d+(\.\d{1,2})?$/.test(providedNotional) && Number(providedNotional) > 0 && Number(providedNotional) <= 100_000_000) setNotional(providedNotional);
+    const requestedReview = params.get("review");
+    if (requestedReview && /^[a-f0-9-]{36}$/i.test(requestedReview)) setReviewId(requestedReview);
+    else try { setReviewId(sessionStorage.getItem("arcadian-review-v1") ?? ""); } catch { /* Manual recovery remains available. */ }
     const controller = new AbortController();
     fetch("/api/desk", { signal: controller.signal }).then(r => r.json()).then(setReady)
       .catch(() => { if (!controller.signal.aborted) setError("Connection failed. Reload to check payment readiness."); });
@@ -121,25 +131,25 @@ export default function DeskPage() {
   const memo = result?.memo?.memo;
   const configured = ready?.state === "configured";
   const recoveryPending = Boolean(reviewId && (!result?.review || result.review.reconciliationRequired));
+  const stage = memo ? 2 : loading || result ? 1 : 0;
+  const rows = memo?.checks ?? result?.review?.checks ?? [];
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.shell}>
-        <header className={styles.navigation}>
-          <Link href="/" className={styles.brand}>ARCADIAN<span className={styles.brandDot} aria-hidden="true" /></Link>
-          <nav aria-label="Project navigation">
-            <Link href="/verify">Verify a memo</Link>
-            <Link href="/">Pool research</Link>
-          </nav>
-        </header>
 
         <div className={styles.titleRow}>
           <div>
-            <h1 className="techno">Pre-trade risk gate</h1>
+            <h1>Trade Desk</h1>
             <p>Check the evidence before committing capital. Arcadian buys intelligence through Telegraph and returns a decision with its cost attached.</p>
           </div>
           <span className={styles.state}>{configured ? "Operator settings configured" : ready ? "Payment setup required" : "Checking operator settings"}</span>
         </div>
 
+        <ol className={styles.stages} aria-label="Review progress">
+          {["Configure", "Investigate", "Decision"].map((label, index) => <li key={label} aria-current={stage === index ? "step" : undefined} data-complete={stage > index}>
+            <span>{stage > index ? <Icon name="check" size={15}/> : "0" + (index + 1)}</span><strong>{label}</strong>
+          </li>)}
+        </ol>
         <aside className={styles.boundary} aria-label="Execution boundary">
           <strong>{net ? PAYMENT_LABELS[net.chainId] ?? net.name : "Checking payment network"}</strong>
           <span>Intelligence payments are separate from the trading chain. This gate produces a decision; trade execution stays with the operator.</span>
@@ -208,12 +218,15 @@ export default function DeskPage() {
             <h2 id="required-evidence">Required evidence</h2>
             <p className={styles.help}>All four checks must be current, tied to this token, and verified before the gate can proceed.</p>
             <ol className={styles.checkList}>
-              {CHECKS.map(([title, description], index) => (
-                <li key={title}>
-                  <div className={styles.checkNumber} aria-hidden="true">{index + 1}</div>
-                  <div><h3>{title}</h3><p>{description}</p><code>{TRADE_INTENTS[index]}</code></div>
-                </li>
-              ))}
+              {CHECKS.map(([title, description], index) => {
+                const evidence = rows.find(row => row.intent === TRADE_INTENTS[index]);
+                const verified = evidence?.paid && evidence.receiptVerified && evidence.signalVerified && !evidence.error;
+                const status = verified ? "Verified" : evidence?.error ? "Incomplete" : loading === "paid" ? "Investigating" : result?.state === "preview" ? "Planned" : "Awaiting evidence";
+                return <li key={title}>
+                  <div className={styles.checkNumber} data-verified={Boolean(verified)} aria-hidden="true"><Icon name={verified ? "check" : evidence?.error ? "shield" : "clock"} size={17}/></div>
+                  <div><h3>{title}</h3><p>{description}</p></div><span className={styles.checkStatus}>{status}</span>
+                </li>;
+              })}
             </ol>
             <div className={styles.policySummary}>
               <h3>The decision policy</h3>
@@ -234,6 +247,10 @@ export default function DeskPage() {
               <dl><div><dt>Token</dt><dd><code>{result.plan.subject.tokenAddress}</code></dd></div><div><dt>Trading chain</dt><dd>{result.plan.subject.chain}</dd></div><div><dt>Proposed size</dt><dd>{result.plan.subject.notionalUsd.toLocaleString()} USD</dd></div><div><dt>Spend ceiling</dt><dd>{result.plan.maximumSpendUsdc} USDC across {result.plan.intents.length} checks</dd></div></dl>
             </div>
           ) : null}
+          {!memo && <div className={styles.decision} data-decision="PENDING">
+            <div><h2>Decision pending</h2><p>{error ? "Resolve the review error before relying on a decision." : loading === "paid" ? "Waiting for purchased evidence to be verified." : "A decision is issued when the required intelligence has been evaluated."}</p></div>
+            <span className={styles.decisionTag}><Icon name="clock" size={14}/> Pending</span>
+          </div>}
           {memo ? (
             <>
               <div className={styles.decision} data-decision={memo.verdict}>
@@ -270,10 +287,10 @@ export default function DeskPage() {
                 <details><summary>Inspect agent signature</summary><code>Signer: {result!.memo!.signer}<br />Memo: {result!.memo!.memoHash}<br />Signature: {result!.memo!.signature}</code></details>
               </div>
             </>
-          ) : !result && !loading ? <p className={styles.empty}>Your decision and spend ledger appear here after a review. Preview the plan to inspect the request without spending.</p> : null}
+          ) : null}
         </section>
-        <footer className={styles.footer}><span>Arcadian · Telegraph Season II · Apps & Agents</span><a href="https://hackathon.telegraphprotocol.com/missions/web3-defi" target="_blank" rel="noreferrer">Mission 14</a><a href="https://docs.telegraphprotocol.com/docs/using/engine-ask" target="_blank" rel="noreferrer">Supported Engine flow</a></footer>
+        <footer className={styles.footer}><Link href="/simulation">Open execution simulator</Link><Link href="/verify">Verify a memo</Link><span>Arcadian · Telegraph Season II · Apps & Agents</span><a href="https://hackathon.telegraphprotocol.com/missions/web3-defi" target="_blank" rel="noreferrer">Mission 14</a><a href="https://docs.telegraphprotocol.com/docs/using/engine-ask" target="_blank" rel="noreferrer">Supported Engine flow</a></footer>
       </div>
-    </main>
+    </div>
   );
 }

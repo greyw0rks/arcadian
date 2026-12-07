@@ -114,6 +114,24 @@ export class ReviewStore {
       throw error;
     });
   }
+  async history() {
+    await this.initialize();
+    return this.operation(async () => {
+      const result = await this.client.execute(`SELECT id, subject, state, network, created_at, updated_at, signed
+        FROM arcadian_reviews ORDER BY created_at DESC, id DESC LIMIT 100`);
+      return result.rows.map(row => {
+        const signed = row.signed === null ? null : JSON.parse(String(row.signed)) as SignedMemo;
+        return {
+          id: String(row.id), subject: JSON.parse(String(row.subject)) as TradeSubject,
+          state: String(row.state), network: String(row.network), createdAt: String(row.created_at),
+          updatedAt: String(row.updated_at), verdict: signed?.memo.verdict ?? null,
+          cost: signed?.memo.cost ? {
+            totalUsdc: signed.memo.cost.totalUsdc, unsettledUsdc: signed.memo.cost.unsettledUsdc,
+          } : null,
+        };
+      });
+    });
+  }
   async get(id: string): Promise<StoredReview | null> {
     await this.initialize();
     const statements = [

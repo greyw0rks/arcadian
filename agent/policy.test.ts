@@ -64,3 +64,15 @@ test("a state read needs the token's totalSupply calldata, consistent value and 
   assert.equal(parseObservation({ ...raw, block: "latest" }, "ONCHAIN_METRIC_VERIFY", subject, "verifywire-onchain-metric").stateVerified, false);
   assert.equal(parseObservation({ ...raw, value_uint: "11" }, "ONCHAIN_METRIC_VERIFY", subject, "verifywire-onchain-metric").stateVerified, false);
 });
+
+test("clearance requires block-bound state and exact-notional depth with quoted constraints", () => {
+  const checks = confirmedChecks();
+  const state = checks.find(check => check.intent === "ONCHAIN_METRIC_VERIFY")!;
+  const depth = checks.find(check => check.intent === "LIQUIDITY_DEPTH_VERIFY")!;
+  delete state.observation!.stateVerified;
+  delete depth.observation!.depthBound;
+  const decision = evaluateTrade(subject, checks, now);
+  assert.equal(decision.decision, "REVIEW");
+  assert.match(decision.reasons.join(" "), /totalSupply/);
+  assert.match(decision.reasons.join(" "), /exact notional/);
+});

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAddress, type Address } from "viem";
-import { activeNetwork, telegraphGateway } from "@/agent/config";
+import { activeNetwork, memoPaymentNetwork, telegraphGateway } from "@/agent/config";
 import { agentSigner } from "@/agent/wallet";
 import { validateTradeSubject } from "@/agent/policy";
 import { verifyTradeMemo } from "@/agent/verify";
@@ -25,10 +25,12 @@ export async function POST(req: NextRequest) {
     if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.trustedSigner !== "string" || !isAddress(body.trustedSigner, { strict: false })) return NextResponse.json({ reason: "Provide the operator's trusted signer independently of the memo" }, { status: 400 });
     let subject;
     try { subject = validateTradeSubject(body.subject); } catch (error) { return NextResponse.json({ reason: (error as Error).message }, { status: 400 }); }
-    const gateway = telegraphGateway();
+    const net = memoPaymentNetwork(body.memo);
+    if (!net) return NextResponse.json({ reason: "The memo must name a supported payment network." }, { status: 400 });
+    const gateway = telegraphGateway(net);
     if (!gateway) return NextResponse.json({ reason: "The operator must configure the supported Telegraph Engine" }, { status: 503 });
     const report = await verifyTradeMemo(body.memo, { trustedSigner: body.trustedSigner as Address,
-      expectedSubject: subject, net: activeNetwork(), gateway });
+      expectedSubject: subject, net, gateway });
     return NextResponse.json(report, { headers: { "Cache-Control": "no-store" } });
   } catch { return NextResponse.json({ reason: "Verification could not complete. Hold the trade and check the memo format or connection." }, { status: 502 }); }
 }

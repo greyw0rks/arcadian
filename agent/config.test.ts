@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { networkByName } from "./config";
+import { memoPaymentNetwork, networkByName } from "./config";
 import { validateRequirements, buildPayment } from "./x402";
 import { signer } from "./test-support";
 
@@ -20,4 +20,11 @@ test("legacy recovery retains the Base Sepolia token and domain", () => {
   assert.equal(old.chainId, 84532);
   assert.equal(old.usdc, "0x036CbD53842c5426634e7929541eC2318f3dCF7e");
   assert.equal(old.usdcDomain.name, "USDC");
+});
+
+test("archived memo payment networks resolve independently of the active rail", () => {
+  assert.equal(memoPaymentNetwork({ memo: { network: "telegraph-sepolia" } })?.chainId, 11155111);
+  assert.equal(memoPaymentNetwork({ memo: { network: "base-sepolia" } })?.chainId, 84532);
+  assert.equal(memoPaymentNetwork({ memo: { network: "__proto__" } }), null);
+  assert.equal(memoPaymentNetwork({ memo: null }), null);
 });

@@ -4,12 +4,12 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { evaluateTrade, parseObservation } from "../agent/policy";
-import { confirmedChecks, subject, now } from "../agent/test-support";
+import { confirmedChecks, fixtureRiskFields, subject, now } from "../agent/test-support";
 
 async function main() {
   const { values } = parseArgs({ options: { out: { type: "string" } } });
   const dataset = await readFile(new URL("../evaluation/liquidity-depth/pairs.jsonl", import.meta.url));
-  const base = { subject: { token_address: subject.tokenAddress, chain_id: subject.chainId },
+  const base = { ...fixtureRiskFields("LIQUIDITY_DEPTH_VERIFY"), subject: { token_address: subject.tokenAddress, chain_id: subject.chainId },
     observed_at: new Date(now).toISOString(), confidence: 0.95, status: "pass", metric: "executable_depth_usd",
     value: 200_000, summary: "Synthetic depth fixture" };
   const scenarios = [

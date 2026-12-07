@@ -29,13 +29,15 @@ export interface DeskDeps {
   onAuthorized?: (check: CheckResult) => Promise<void>;
   onCheck?: (check: CheckResult) => Promise<void>;
 }
-export function requestIntentFor(intent: string, net: NetworkConfig): string {
+export function requestIntentFor(intent: string): string {
   if (!TRADE_INTENTS.includes(intent as typeof TRADE_INTENTS[number])) throw new Error("Unsupported trade check");
-  return net.name === "telegraph-sepolia" ? intent + "_GENERAL" : intent;
+  return intent + "_GENERAL";
 }
-export function queryFor(intent: string, subject: TradeSubject, requestedIntent = intent): string {
+export function queryFor(intent: string, subject: TradeSubject, requestedIntent = intent, legacy = false): string {
   if (requestedIntent !== intent && requestedIntent !== intent + "_GENERAL") throw new Error("Unsupported Engine Intent mapping");
-  return baseQueryFor(intent, subject).replace("Perform " + intent + " ", "Perform " + requestedIntent + " ");
+  const depthConstraints = !legacy && intent === "LIQUIDITY_DEPTH_VERIFY"
+    ? " Include proposed_notional_usd, numeric block as a string, side=both using the smaller directional USD depth, max_price_impact_bps (at most 100) and max_slippage_bps (at most 100)." : "";
+  return (baseQueryFor(intent, subject) + depthConstraints).replace("Perform " + intent + " ", "Perform " + requestedIntent + " ");
 }
 function baseQueryFor(intent: string, subject: TradeSubject): string {
   const target = "token contract " + subject.tokenAddress + " on " + subject.chain + " (chain ID " + subject.chainId + ")";
@@ -56,7 +58,7 @@ export function emptyCheck(intent: string): CheckResult {
 }
 async function buyCheck(intent: string, subject: TradeSubject, gateway: string, deps: DeskDeps, net: NetworkConfig, budget: SpendBudget): Promise<CheckResult> {
   const check = emptyCheck(intent);
-  const requestedIntent = requestIntentFor(intent, net);
+  const requestedIntent = requestIntentFor(intent);
   const query = queryFor(intent, subject, requestedIntent);
   check.query = query;
   check.requestedIntent = requestedIntent;
@@ -64,7 +66,7 @@ async function buyCheck(intent: string, subject: TradeSubject, gateway: string, 
     const result = await payAndFetch(gateway + "/v1/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ query, ...(requestedIntent !== intent ? { intent: requestedIntent } : {}), context: {
+      body: JSON.stringify({ query, intent: requestedIntent, context: {
         token_address: subject.tokenAddress, chain_id: subject.chainId, chain: subject.chain,
         token: subject.tokenAddress, contract_address: subject.tokenAddress, address: subject.tokenAddress,
         notional_usd: subject.notionalUsd,
@@ -114,7 +116,7 @@ async function buyCheck(intent: string, subject: TradeSubject, gateway: string, 
       const identity = await resolveProviderIdentity(gateway, { minerId: check.minerId!, registrationId: check.receipt.miner, intent: requestedIntent }, deps.fetchImpl);
       if (identity) { check.minerSlug = identity.slug; check.minerRegistrationId = identity.registrationId; }
     }
-    if (net.name === "telegraph-sepolia" && typeof envelope.signal_hash === "string") {
+    if (typeof envelope.signal_hash === "string") {
       const bound = await readBoundSignal(gateway, envelope.signal_hash,
         { query, payer: deps.signer.address, minerId: check.minerId!, minerSlug: check.minerSlug, intent: requestedIntent }, deps.fetchImpl);
       if (bound) check.rawResult = bound.response;
@@ -160,7 +162,7 @@ async function buyCheck(intent: string, subject: TradeSubject, gateway: string, 
 export async function runDesk(input: DeskInput, deps: DeskDeps): Promise<SignedMemo> {
   const subject = validateTradeSubject(input.subject);
   const net = deps.net ?? activeNetwork();
-  const gateway = deps.gateway !== undefined ? deps.gateway : telegraphGateway();
+  const gateway = deps.gateway !== undefined ? deps.gateway : telegraphGateway(net);
   if (!gateway) throw new Error("No Telegraph gateway configured for this payment network");
   const maximum = input.maximumSpendAtomic ?? 50_000n;
   if (maximum <= 0n || maximum > 250_000n) throw new Error("A paid review must be capped at 0.25 USDC or less");
@@ -175,9 +177,9 @@ export async function runDesk(input: DeskInput, deps: DeskDeps): Promise<SignedM
   // Rankings annotate the actual serving provider; discovery never substitutes
   // a guessed endpoint for Engine routing, and failure is not a paid retry.
   try {
-    const routes = await (deps.discover ?? discoverRoutes)([...TRADE_INTENTS], {}, deps.fetchImpl);
+    const routes = await (deps.discover ?? discoverRoutes)(TRADE_INTENTS.map(requestIntentFor), {}, deps.fetchImpl);
     for (const check of checks) {
-      const route = routes[check.intent];
+      const route = routes[check.requestedIntent ?? requestIntentFor(check.intent)];
       if (route?.slug === check.minerSlug) check.rank = route.rank;
     }
   } catch { /* Absence of a rank stays explicit. */ }

@@ -3,7 +3,7 @@ import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { setDefaultResultOrder } from "node:dns";
 import { isAddress, type Address } from "viem";
-import { activeNetwork, telegraphGateway } from "../agent/config";
+import { memoPaymentNetwork, telegraphGateway } from "../agent/config";
 import { validateTradeSubject } from "../agent/policy";
 import { verifyTradeMemo } from "../agent/verify";
 
@@ -19,11 +19,14 @@ async function main() {
   const text = await readFile(values.file, "utf8");
   if (Buffer.byteLength(text) > 262_144) throw new Error("Memo exceeds 256 KiB");
   const subject = validateTradeSubject({ tokenAddress: values.token, chain: values.chain, notionalUsd: Number(values.usd) });
-  const gateway = telegraphGateway();
-  if (!gateway) throw new Error("Configure a supported Telegraph Engine URL");
   const input = JSON.parse(text);
-  const report = await verifyTradeMemo(input.signature ? input : input.memo, { trustedSigner: values.signer as Address,
-    expectedSubject: subject, net: activeNetwork(), gateway });
+  const signed = input?.signature ? input : input?.memo;
+  const net = memoPaymentNetwork(signed);
+  if (!net) throw new Error("The memo must name a supported payment network");
+  const gateway = telegraphGateway(net);
+  if (!gateway) throw new Error("Configure a supported Telegraph Engine URL");
+  const report = await verifyTradeMemo(signed, { trustedSigner: values.signer as Address,
+    expectedSubject: subject, net, gateway });
   const output = JSON.stringify(report, null, 2) + "\n";
   if (values.out) {
     await mkdir(dirname(values.out), { recursive: true });

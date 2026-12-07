@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@libsql/client";
 import { ReviewStore } from "./store";
 import { recoverReview, type RecoveryDeps } from "./reviews";
-import { confirmedChecks, net, now, signer, subject, txHash } from "./test-support";
+import { confirmedChecks, net, now, signer, subject, txHash, fixtureRiskFields } from "./test-support";
 import { assembleMemo, signMemo } from "./memo";
 
 async function recorded() {
@@ -13,7 +13,7 @@ async function recorded() {
   const claim = await store.begin({ id, requestHash: "fixture", subject, maximumSpendAtomic: 50_000n,
     dailyLimitAtomic: 1_000_000n, payer: signer.address, network: net.name, gateway: "https://gw.test/engine", now });
   const checks = confirmedChecks().map(check => ({ ...check, receivedAt: new Date(now).toISOString(), reportedIntent: check.intent,
-    rawResult: { signal: "fixture" }, query: "fixture " + check.intent, signalHash: check.receipt!.receipt_hash }));
+    rawResult: { subject: { token_address: subject.tokenAddress, chain_id: subject.chainId }, observed_at: new Date(now).toISOString(), confidence: .95, risk_score: 10, status: "pass", signal: "fixture", ...fixtureRiskFields(check.intent) }, query: "fixture " + check.intent, signalHash: check.receipt!.receipt_hash }));
   return { store, id, claim, checks };
 }
 const deps: RecoveryDeps = { signer, now: () => now + 1000, verifySignal: async () => true,

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Hex } from "viem";
 import { assembleMemo, signMemo, type CheckResult, type TradeMemo } from "./memo";
-import { confirmedChecks, signer, net, subject, now } from "./test-support";
+import { confirmedChecks, signer, net, subject, now, fixtureRiskFields } from "./test-support";
 import { parseObservation } from "./policy";
 import { queryFor } from "./desk";
 import { verifyTradeMemo, type VerificationDeps } from "./verify";
@@ -11,7 +11,7 @@ function checks(): CheckResult[] {
   return confirmedChecks().map(c => {
     const raw = { subject: { token_address: subject.tokenAddress, chain_id: subject.chainId },
       observed_at: new Date(now).toISOString(), confidence: 0.95, risk_score: 10, status: "pass", flags: [], signal: c.finding,
-      ...(c.intent === "LIQUIDITY_DEPTH_VERIFY" ? { metric: "executable_depth_usd", value: 1_000_000 } : {}) };
+      ...fixtureRiskFields(c.intent) };
     return { ...c, authorization: { from: signer.address, to: "0x5a2324aA18613FAD4e44bDF0d6c73Ec1f6D87ff8",
       value: c.amountAtomic!, nonce: c.authorizationNonce! as Hex, validAfter: String(now / 1000 - 60), validBefore: String(now / 1000 + 300) },
       rawResult: raw, observation: parseObservation(raw, c.intent, subject, c.minerSlug),

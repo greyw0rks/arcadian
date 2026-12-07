@@ -32,11 +32,12 @@ export interface RiskObservation {
   liquidityUsd: number | null;
   /** A supported contract-state measurement, anchored to an explicit block. */
   stateVerified?: boolean;
+  depthBound?: boolean;
   limitations?: string[];
   summary: string;
 }
 
-export const GATE_POLICY = {
+export const LEGACY_GATE_POLICY = {
   version: "2",
   maximumRiskScore: 20,
   minimumConfidence: 0.8,
@@ -44,6 +45,13 @@ export const GATE_POLICY = {
   maximumNotionalShareOfDepth: 0.01,
   minimumWashWindowBlocks: 120,
   requiredIntents: [...TRADE_INTENTS],
+} as const;
+
+export const GATE_POLICY = {
+  ...LEGACY_GATE_POLICY,
+  version: "3",
+  maximumDepthImpactBps: 100,
+  maximumDepthSlippageBps: 100,
 } as const;
 
 export function validateTradeSubject(value: unknown): TradeSubject {
@@ -72,7 +80,7 @@ function flag(value: unknown): boolean | null {
 }
 
 /** Conservative adapters: unsupported prose cannot authorize a trade. */
-export function parseObservation(raw: unknown, intent: string, subject: TradeSubject, providerSlug?: string): RiskObservation {
+export function parseObservation(raw: unknown, intent: string, subject: TradeSubject, providerSlug?: string, legacy = false): RiskObservation {
   const body = object(raw);
   const who = object(body.subject);
   const address = who.token_address ?? who.tokenAddress ?? body.token_address ?? body.tokenAddress ?? body.contract_address ?? body.address;
@@ -95,6 +103,21 @@ export function parseObservation(raw: unknown, intent: string, subject: TradeSub
     summary,
   };
 
+  const numericBlock = typeof body.block === "string" && /^(?:0x[0-9a-f]+|[0-9]+)$/i.test(body.block) && BigInt(body.block) > 0n;
+  const stateValue = subjectBound && body.metric === "view_call" && body.calldata === "0x18160ddd" &&
+    typeof body.value === "string" && /^0x[0-9a-f]{64}$/i.test(body.value) &&
+    typeof body.value_uint === "string" && /^[0-9]{1,78}$/.test(body.value_uint) &&
+    BigInt(body.value) === BigInt(body.value_uint);
+  if (!legacy && intent === "ONCHAIN_METRIC_VERIFY") observation.stateVerified = numericBlock && stateValue;
+  if (!legacy && intent === "LIQUIDITY_DEPTH_VERIFY") {
+    const impact = number(body.max_price_impact_bps);
+    const slippage = number(body.max_slippage_bps);
+    observation.depthBound = subjectBound && observation.liquidityUsd !== null && numericBlock &&
+      body.proposed_notional_usd === subject.notionalUsd && body.side === "both" &&
+      impact !== null && impact > 0 && impact <= GATE_POLICY.maximumDepthImpactBps &&
+      slippage !== null && slippage >= 0 && slippage <= GATE_POLICY.maximumDepthSlippageBps;
+  }
+
   // Provider-specific units come from its published schema, not the query.
   if (intent === "WASH_TRADING_DETECTION" && providerSlug === "verifywire-wash-trading") {
     const score = number(body.risk_score);
@@ -110,11 +133,9 @@ export function parseObservation(raw: unknown, intent: string, subject: TradeSub
   if (intent === "ONCHAIN_METRIC_VERIFY" && providerSlug === "verifywire-onchain-metric") {
     observation.observedAt = typeof body.as_of === "string" && Number.isFinite(Date.parse(body.as_of)) ? body.as_of : null;
     observation.riskScore = null;
-    observation.stateVerified = subjectBound && body.metric === "view_call" && body.calldata === "0x18160ddd" &&
-      typeof body.block === "string" && /^(?:0x[0-9a-f]+|[0-9]+)$/i.test(body.block) &&
-      typeof body.value === "string" && /^0x[0-9a-f]{64}$/i.test(body.value) &&
-      typeof body.value_uint === "string" && /^[0-9]+$/.test(body.value_uint) &&
-      BigInt(body.value) === BigInt(body.value_uint);
+    observation.stateVerified = legacy
+      ? stateValue && typeof body.block === "string" && /^(?:0x[0-9a-f]+|[0-9]+)$/i.test(body.block)
+      : numericBlock && stateValue;
     observation.status = observation.stateVerified ? "pass" : "unknown";
     observation.limitations = observation.stateVerified ? [] : ["Token totalSupply must be read at an explicit block; 'latest' is not a reproducible block anchor."];
   }
@@ -123,6 +144,7 @@ export function parseObservation(raw: unknown, intent: string, subject: TradeSub
     observation.observedAt = typeof body.as_of === "string" && Number.isFinite(Date.parse(body.as_of)) ? body.as_of : null;
     observation.riskScore = null;
     observation.status = "unknown";
+    if (!legacy) observation.depthBound = false;
     observation.limitations = ["This provider quotes a symbol pair and base-asset size. It does not bind executable USD depth to this token contract and proposed USD notional."];
   }
 
@@ -173,6 +195,8 @@ export function evaluateTrade(subject: TradeSubject, checks: PolicyCheck[], now:
     if (o.status !== "pass" || (riskRequired && (o.riskScore === null || o.riskScore > GATE_POLICY.maximumRiskScore)) || o.confidence === null || o.confidence < GATE_POLICY.minimumConfidence) reasons.push(intent + ": " + (o.limitations?.join(" ") || "evidence does not meet the risk and confidence policy"));
     const age = o.observedAt ? now - Date.parse(o.observedAt) : Infinity;
     if (age < -60_000 || age > GATE_POLICY.maximumAgeMs) reasons.push(intent + ": evidence is stale or has no observation timestamp");
+    if (intent === "ONCHAIN_METRIC_VERIFY" && !o.stateVerified) reasons.push(intent + ": totalSupply evidence is missing a reproducible block or consistent return value");
+    if (intent === "LIQUIDITY_DEPTH_VERIFY" && !o.depthBound) reasons.push(intent + ": executable depth must bind the exact notional, a block and limits for both sides");
     if (intent === "LIQUIDITY_DEPTH_VERIFY" && (o.liquidityUsd === null || subject.notionalUsd / o.liquidityUsd > GATE_POLICY.maximumNotionalShareOfDepth)) reasons.push(intent + ": proposed trade exceeds 1% of verified executable depth, or depth is missing");
   }
   return { decision: reasons.length ? "REVIEW" : "PROCEED", reasons: reasons.length ? reasons : ["All required subject-specific checks meet the policy; trade execution remains with the operator"], overallRisk };

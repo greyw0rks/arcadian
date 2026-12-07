@@ -3,7 +3,7 @@
 // Chain-specific settings live here. Mainnet requires a confirmed production
 // Engine URL, funded wallet, durable storage and verified live purchases.
 //
-// TELEGRAPH_NETWORK = telegraph-sepolia (current node) | base-sepolia (legacy) | base
+// TELEGRAPH_NETWORK = base-sepolia (default x402 rail) | telegraph-sepolia | base
 //
 // The agent pays x402 invoices from its OWN wallet (AGENT_PRIVATE_KEY) — a
 // dedicated testnet key, deliberately NOT the miner-owner key. The gateway it
@@ -63,7 +63,7 @@ const NETWORKS: Record<NetworkName, NetworkConfig> = {
 };
 
 export function activeNetwork(): NetworkConfig {
-  const n = (process.env.TELEGRAPH_NETWORK ?? "telegraph-sepolia") as NetworkName;
+  const n = (process.env.TELEGRAPH_NETWORK ?? "base-sepolia") as NetworkName;
   const cfg = NETWORKS[n];
   if (!cfg) {
     throw new Error(
@@ -81,9 +81,17 @@ export function networkByName(n: NetworkName): NetworkConfig {
  * The documented testnet Engine is the default. Mainnet requires an explicit
  * Engine URL. Paid requests always go through the Engine.
  */
-export function telegraphGateway(): string | null {
+export function memoPaymentNetwork(value: unknown): NetworkConfig | null {
+  if (!value || typeof value !== "object" || !("memo" in value)) return null;
+  const memo = value.memo;
+  if (!memo || typeof memo !== "object" || !("network" in memo)) return null;
+  const name = memo.network;
+  return typeof name === "string" && Object.hasOwn(NETWORKS, name) ? networkByName(name as NetworkName) : null;
+}
+
+export function telegraphGateway(net = activeNetwork()): string | null {
   const configured = process.env.TELEGRAPH_GATEWAY?.trim();
-  if (!configured && activeNetwork().testnet) return "https://devnode.telegraphprotocol.com/engine";
+  if (!configured && net.testnet) return "https://devnode.telegraphprotocol.com/engine";
   if (!configured) return null;
   const url = new URL(configured);
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {

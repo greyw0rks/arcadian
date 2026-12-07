@@ -2,7 +2,7 @@
 // signer and its recorded verification booleans are never trust anchors.
 import { isAddress, type Address, type Hex } from "viem";
 import { assembleMemo, stableStringify, verifyMemo, type CheckResult, type SignedMemo } from "./memo";
-import { GATE_POLICY, TRADE_INTENTS, parseObservation, validateTradeSubject, type GateDecision, type TradeSubject } from "./policy";
+import { GATE_POLICY, LEGACY_GATE_POLICY, TRADE_INTENTS, parseObservation, validateTradeSubject, type GateDecision, type TradeSubject } from "./policy";
 import { decodeReceipt, receiptBindingError } from "./receipt";
 import { verifySettlement } from "./settlement";
 import { verifySignalRecord } from "./signal";
@@ -58,7 +58,9 @@ export async function verifyTradeMemo(value: unknown, context: VerificationConte
   if (!sameSubject(actual, expected)) return stop("The memo does not cover the proposed token, chain and exact USD notional");
   if (typeof value.signer !== "string" || value.signer.toLowerCase() !== context.trustedSigner.toLowerCase()) return stop("The memo was not signed by the trusted operator");
   if (value.domain.chainId !== context.net.chainId || value.memo.network !== context.net.name || value.memo.testnet !== context.net.testnet) return stop("The memo names a different payment network");
-  if (stableStringify(value.memo.policy) !== stableStringify(GATE_POLICY)) return stop("The memo does not use the supported risk policy");
+  const policy = stableStringify(value.memo.policy);
+  const legacy = policy === stableStringify(LEGACY_GATE_POLICY);
+  if (!legacy && policy !== stableStringify(GATE_POLICY)) return stop("The memo does not use the supported risk policy");
   if (!hash(value.memoHash) || typeof value.signature !== "string" || !/^0x[0-9a-f]{130}$/i.test(value.signature) || !await verifyMemo(value as SignedMemo)) return stop("The memo hash or EIP-712 signature is invalid");
   report.signatureVerified = true;
   report.memoHash = value.memoHash;
@@ -100,9 +102,11 @@ export async function verifyTradeMemo(value: unknown, context: VerificationConte
       (deps.verifyPayment ?? verifySettlement)(c.txHash as Hex, a!, context.net),
     ]) : null;
     if (!hash(c.txHash) || !hash(c.signalHash) || typeof c.minerId !== "string" || !c.minerId || typeof c.minerSlug !== "string" || !c.minerSlug) issues.push("Missing transaction, recorded signal or serving provider");
-    const requestedIntent = requestIntentFor(c.intent, context.net);
-    if ((c.requestedIntent ?? c.intent) !== requestedIntent || c.reportedIntent !== requestedIntent ||
-      c.query !== queryFor(c.intent, actual, requestedIntent) || c.responseError) issues.push("The provider response does not resolve this exact request and Intent");
+    const requestedIntent = c.requestedIntent ?? c.intent;
+    const acceptedIntent = requestedIntent === requestIntentFor(c.intent) || requestedIntent === c.intent;
+    if (!acceptedIntent || c.reportedIntent !== requestedIntent ||
+      (c.query !== queryFor(c.intent, actual, requestedIntent, legacy) &&
+        c.query !== queryFor(c.intent, actual, requestedIntent, true)) || c.responseError) issues.push("The provider response does not resolve this exact request and Intent");
     if (c.rawResult === undefined) issues.push("The raw provider response is missing");
     if (receipt && (receiptCounts.get(receipt.receipt_hash.toLowerCase()) ?? 0) > 1) issues.push("Consumption receipt is reused across checks");
     const received = c.receivedAt ? Date.parse(c.receivedAt) : issued;
@@ -117,7 +121,7 @@ export async function verifyTradeMemo(value: unknown, context: VerificationConte
       check.receiptVerified = !receiptIssue;
       if (receiptIssue) issues.push(receiptIssue);
       check.observation = parseObservation(c.rawResult, c.intent, actual, c.minerSlug);
-      if (stableStringify(check.observation) !== stableStringify(c.observation)) issues.push("The recorded observation does not match the raw provider response");
+      if (stableStringify(legacy ? parseObservation(c.rawResult, c.intent, actual, c.minerSlug, true) : check.observation) !== stableStringify(c.observation)) issues.push("The recorded observation does not match the raw provider response");
       const proofs = await Promise.allSettled([
         (deps.verifySignal ?? verifySignalRecord)(context.gateway, c.signalHash!, c.rawResult,
           { query: c.query!, payer: context.trustedSigner, minerId: c.minerId!, minerSlug: c.minerSlug, intent: requestedIntent }),

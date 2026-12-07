@@ -1,6 +1,6 @@
 # Arcadian’s Season II submission
 
-**Deadline December 1, 2026 at 23:59:59 UTC / December 2 at 00:59:59 Lagos.** In the signed-in form, choose **Track 3 · Apps**, then **Web3 Native and DeFi** for Mission 14. Save your entry details before filing. The `greyw0rks` account starred the bounties repository, verified November 27. [Official rules](https://hackathon.telegraphprotocol.com/rules) · [Anjoman submission page](https://anjoman.ai/dashboard/submit) · [Bounties repository](https://github.com/telegraphprotocol/bounties)
+**Deadline December 8, 2026 at 08:00 UTC / 09:00 Lagos, as shown in the signed-in dashboard.** In the signed-in form, choose **Track 3 · Apps**, then **Web3 Native and DeFi** for Mission 14. Save your entry details before filing. The `greyw0rks` account starred the bounties repository, verified November 27. [Official rules](https://hackathon.telegraphprotocol.com/rules) · [Anjoman submission page](https://anjoman.ai/dashboard/submit) · [Bounties repository](https://github.com/telegraphprotocol/bounties)
 
 ## Apps & Agents
 

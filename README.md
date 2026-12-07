@@ -1,5 +1,7 @@
 # Arcadian
 
+See [Arcadian workspace](docs/WORKSPACE.md) for the Terminal, simulator, monitoring worker and v1 API.
+
 [Season II submission checklist](docs/season-ii/FINAL_CHECKLIST.md) · [Anjoman pool screen](docs/season-ii/ANJOMAN_POOL_SCREEN.md) · [Evaluator review packet](docs/reviewer-packet/README.md)
 
 Arcadian is a **DeFi pre-trade evidence gate** for Telegraph Season II, Mission 14. It takes a token contract, trading chain and USD notional, purchases four kinds of intelligence through Telegraph, and returns a signed policy decision with evidence and measured spend.

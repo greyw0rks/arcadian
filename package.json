@@ -21,6 +21,7 @@
     "screen:pool": "node --env-file-if-exists=.env.local scripts/screen-pool.mjs",
     "recover:review": "node --env-file-if-exists=.env.local --import tsx scripts/recover-review.ts",
     "verify:memo": "node --env-file-if-exists=.env.local --import tsx scripts/verify-memo.ts",
+    "monitor:tvl": "node --env-file-if-exists=.env.local --import tsx scripts/monitor-tvl.ts",
     "check:telegraph": "node --env-file-if-exists=.env.local scripts/check-telegraph.mjs",
     "check:evaluation": "node scripts/check-evaluation.mjs",
     "test:evaluation": "node --test evaluation/liquidity-depth/*.test.mjs",

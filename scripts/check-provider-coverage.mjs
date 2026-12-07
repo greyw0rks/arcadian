@@ -8,8 +8,8 @@ const { values } = parseArgs({ options: { out: { type: 'string' } } });
 const intents = ['SMART_CONTRACT_AUDIT_GENERAL', 'WASH_TRADING_DETECTION_GENERAL',
   'ONCHAIN_METRIC_VERIFY_GENERAL', 'LIQUIDITY_DEPTH_VERIFY_GENERAL'];
 const endpoints = {
-  integrations: 'https://explorer.telegraphprotocol.com/api/integrations',
-  leaderboard: 'https://explorer.telegraphprotocol.com/api/leaderboard/miners',
+  integrations: 'https://devnode.telegraphprotocol.com/api/miners',
+  leaderboard: 'https://devnode.telegraphprotocol.com/leaderboard/miners',
   evaluatorPool: 'https://devnode.telegraphprotocol.com/api/evalpool/status?intent_id=LIQUIDITY_DEPTH_VERIFY_GENERAL',
 };
 const sources = await Promise.all(Object.entries(endpoints).map(async ([name, url]) => {

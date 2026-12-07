@@ -1,6 +1,6 @@
 # Arcadian Season II form copy
 
-Open [Anjoman Submit](https://anjoman.ai/dashboard/submit). The signed-in form closes **December 1, 2026 at 23:59:59 UTC** (**December 2 at 00:59:59 Lagos**).
+Open [Anjoman Submit](https://anjoman.ai/dashboard/submit). The signed-in form closes **December 8, 2026 at 08:00 UTC** (**09:00 Lagos**) per the signed-in submission dashboard.
 
 ## 1. Your entry
 
@@ -35,11 +35,11 @@ Arcadian combines a typed, ranked reserve lookup with a consistent operator-defi
 
 ### What does it do today?
 
-On November 27, Arcadian bought an Ethereum WETH/USDC pool reserve measurement through Anjoman. TxLens returned $46,526,557.97 in reserves in 14.421 seconds end to end for 0.01 test USDC. The first command held the unfamiliar fallback envelope. The updated parser then verified the saved signal and receipt in keyless replay and returned READY_FOR_SIMULATION against the $1 million reserve floor.
+On November 27, Arcadian bought an Ethereum WETH/USDC pool reserve measurement through Anjoman. TxLens returned $46,526,557.97 in reserves in 14.421 seconds end to end for 0.01 test USDC. The first command held the unfamiliar fallback envelope. The updated parser then verified the saved signal and receipt in keyless replay and returned READY_FOR_SIMULATION against the $1 million reserve floor. The current web workspace also supports direct multi-venue Base quotes, wallet accounts, scoped team approvals, and opt-in testnet automation tested with fixtures.
 
 ### Why would someone adopt it?
 
-A bot can skip pools that fail its reserve floor before paying the cost of trade simulation. An operator can inspect the result and its billing evidence. Production use still needs a compatible execution simulator, reliability measurements on the operator’s actual pools, and validated economics.
+A bot can skip pools that fail its reserve floor before paying the cost of trade simulation. An operator can inspect the result and its billing evidence. The web simulator now compares direct Uniswap v3 and Aerodrome volatile quotes on Base. The demonstrated Ethereum reserve screen remains a separate workflow. Production use still needs reliability measurements and validated economics.
 
 ### How can someone try it, and who maintains it?
 
@@ -51,14 +51,14 @@ Arcadian sent LIQUIDITY_DEPTH_VERIFY_GENERAL for Ethereum pool `0x8ad599c3a0ff1d
 
 ### How to run it
 
-Use Node.js 22 and npm. Clone `submission/season-ii` and run `npm ci`. Preview with `npm run screen:pool -- --pool 0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8 --chain ethereum --minimum-reserve-usd 1000000`. Expect a plan and REVIEW. Then run `npm run screen:pool -- --replay docs/evidence/anjoman-pool-nov27.jsonl`. Expect READY_FOR_SIMULATION with the recorded reserve value and cost. For a failure case, use `--chain unknown` and expect exit status 1 before any request. A new purchase requires an Anjoman API key and an Ethereum Sepolia escrow balance that covers the documented 0.26 test USDC hold. Follow the reviewer guide for the paid command. Research can target Ethereum, Base, Arbitrum, Optimism or Polygon pools.
+Use Node.js 22 and npm. Clone `submission/season-ii` and run `npm ci`. Preview with `npm run screen:pool -- --pool 0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8 --chain ethereum --minimum-reserve-usd 1000000`. Expect a plan and REVIEW. Then run `npm run screen:pool -- --replay docs/evidence/anjoman-pool-nov27.jsonl`. Expect READY_FOR_SIMULATION with the recorded reserve value and cost. For a failure case, use `--chain unknown` and expect exit status 1 before any request. To open the web app locally, run npm run dev and visit http://localhost:3000. Markets and Base quotes work in guest mode. Wallet sign-in and team workspaces require the durable review database described in the workspace guide. A new reserve purchase requires an Anjoman API key and an Ethereum Sepolia escrow balance that covers the documented 0.26 test USDC hold. Follow the reviewer guide for the paid command. Research can target Ethereum, Base, Arbitrum, Optimism or Polygon pools.
 
 ### Evidence
 
 - Public signal and request: https://devnode.telegraphprotocol.com/engine/v1/signal/0x84f69bfe4e20fd5a9c16b55f1c39892227687f948f48196ce3e25188cda4b3ff
 - Recorded Engine response and receipt: https://github.com/greyw0rks/arcadian/blob/submission/season-ii/docs/evidence/anjoman-pool-nov27.jsonl
 - TxLens registration 6121: https://devnode.telegraphprotocol.com/api/miners/6121
-- Receipt `0x539522762c3c274f48aedaff23ec3a07616ee7b370e20a6c67f6c5cda36fd448`. 95 local tests and TypeScript passed.
+- Receipt `0x539522762c3c274f48aedaff23ec3a07616ee7b370e20a6c67f6c5cda36fd448`. 104 app tests, two evaluator tests and the production build passed for the current source. The existing demo records the November 27 workflow.
 
 ### Short public summary
 
