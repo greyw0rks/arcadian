@@ -33,7 +33,7 @@ const historyCache = new Map<string, { at: number; points: HistoryPoint[] }>();
 
 export async function fetchPools(): Promise<LlamaPool[]> {
   if (poolCache && Date.now() - poolCache.at < CACHE_MS) return poolCache.pools;
-  const res = await fetch(POOLS_URL, { cache: "no-store" });
+  const res = await fetch(POOLS_URL, { cache: "no-store", signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`DefiLlama pools ${res.status}`);
   const json = (await res.json()) as { data: LlamaPool[] };
   poolCache = { at: Date.now(), pools: json.data ?? [] };
@@ -86,5 +86,5 @@ export function findPools(
   }
 
   // Sort by TVL descending — most significant pool first
-  return results.sort((a, b) => (b.tvlUsd ?? 0) - (a.tvlUsd ?? 0)).slice(0, 5);
+  return [...results].sort((a, b) => (b.tvlUsd ?? 0) - (a.tvlUsd ?? 0)).slice(0, 5);
 }
